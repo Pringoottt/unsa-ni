@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Letter For You 💌</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Lato:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    height: 100vh;
+    background: #fdf0f0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Lato', sans-serif;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Floating hearts */
+  .hearts-bg { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+  .heart-particle {
+    position: absolute;
+    animation: floatUp linear infinite;
+    opacity: 0;
+  }
+  @keyframes floatUp {
+    0%   { transform: translateY(110vh); opacity: 0.7; }
+    100% { transform: translateY(-10vh); opacity: 0; }
+  }
+
+  /* ── STACK ── */
+  .stack {
+    position: relative;
+    width: 320px;
+    height: 220px;
+    z-index: 1;
+  }
+
+  /* ENVELOPE */
+  .envelope-wrapper {
+    position: absolute;
+    inset: 0;
+    cursor: pointer;
+    z-index: 10;
+    transition: transform 0.3s;
+  }
+  .envelope-wrapper:hover { transform: scale(1.04); }
+  .envelope-wrapper.open { z-index: 2; cursor: default; transform: none; }
+
+  .envelope {
+    width: 320px;
+    height: 220px;
+    position: relative;
+    filter: drop-shadow(0 12px 32px rgba(200,80,80,0.22));
+  }
+  .env-back {
+    position: absolute; inset: 0;
+    background: linear-gradient(160deg, #f8d7d7, #f5c0c0);
+    border-radius: 4px;
+  }
+  .env-bottom {
+    position: absolute; bottom: 0; left: 0;
+    width: 0; height: 0;
+    border-left: 160px solid transparent;
+    border-right: 160px solid transparent;
+    border-bottom: 120px solid #f0aaaa;
+  }
+  .env-left {
+    position: absolute; top: 0; left: 0;
+    width: 0; height: 0;
+    border-top: 110px solid transparent;
+    border-bottom: 110px solid transparent;
+    border-left: 160px solid #f2b8b8;
+  }
+  .env-right {
+    position: absolute; top: 0; right: 0;
+    width: 0; height: 0;
+    border-top: 110px solid transparent;
+    border-bottom: 110px solid transparent;
+    border-right: 160px solid #f2b8b8;
+  }
+  .env-flap {
+    position: absolute; top: 0; left: 0;
+    width: 0; height: 0;
+    border-left: 160px solid transparent;
+    border-right: 160px solid transparent;
+    border-top: 130px solid #e89090;
+    transform-origin: top center;
+    transition: transform 0.65s cubic-bezier(.4,0,.2,1);
+    z-index: 3;
+  }
+  .envelope-wrapper.open .env-flap { transform: rotateX(180deg); }
+
+  .seal {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 46px; height: 46px;
+    background: radial-gradient(circle, #d94f4f, #b03030);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem;
+    box-shadow: 0 2px 10px rgba(180,30,30,0.35);
+    z-index: 4;
+    transition: transform 0.4s, opacity 0.4s;
+  }
+  .envelope-wrapper.open .seal {
+    transform: translate(-50%, -50%) scale(0);
+    opacity: 0;
+  }
+
+  /* ── LETTER ── */
+  .letter {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) translateY(30px) scale(0.92);
+    width: 310px;
+    background: #fffaf9;
+    border-radius: 4px;
+    padding: 30px 28px 26px;
+    box-shadow: 0 12px 50px rgba(180,60,60,0.22);
+    border-top: 3px solid #f0aaaa;
+    z-index: 1;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.5s ease 0.25s,
+                transform 0.6s cubic-bezier(.2,.8,.3,1) 0.25s;
+  }
+  .letter::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(
+      transparent, transparent 27px,
+      #f9e8e8 27px, #f9e8e8 28px
+    );
+    border-radius: 4px;
+    opacity: 0.45;
+    pointer-events: none;
+  }
+  .letter.visible {
+    opacity: 1;
+    pointer-events: all;
+    z-index: 20;
+    transform: translate(-50%, -50%) translateY(0px) scale(1);
+  }
+
+  .letter-content { position: relative; z-index: 2; }
+  .letter-date {
+    font-size: 0.72rem; color: #c07070;
+    letter-spacing: 0.08em; margin-bottom: 14px; font-weight: 300;
+  }
+  .letter-salutation {
+    font-family: 'Playfair Display', serif;
+    font-style: italic; font-size: 1.15rem;
+    color: #9b3030; margin-bottom: 12px;
+  }
+  .letter-body {
+    font-size: 0.88rem; line-height: 1.9;
+    color: #5a3030; font-weight: 300; margin-bottom: 20px;
+  }
+  .letter-closing {
+    font-family: 'Playfair Display', serif;
+    font-style: italic; font-size: 1rem;
+    color: #9b3030; text-align: right;
+  }
+  .close-btn {
+    position: absolute; top: 10px; right: 12px;
+    background: none; border: none;
+    font-size: 1.1rem; color: #d08080;
+    cursor: pointer; z-index: 5; line-height: 1;
+    padding: 4px 6px;
+    opacity: 0; transition: opacity 0.3s 0.7s;
+  }
+  .letter.visible .close-btn { opacity: 1; }
+
+  /* hint */
+  .hint {
+    position: fixed; bottom: 32px; left: 50%;
+    transform: translateX(-50%);
+    font-weight: 300; color: #c07070;
+    letter-spacing: 0.12em; font-size: 0.8rem;
+    text-transform: uppercase;
+    animation: pulse 2s ease-in-out infinite;
+    transition: opacity 0.5s;
+    z-index: 2;
+    white-space: nowrap;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 0.5; } 50% { opacity: 1; }
+  }
+
+  /* ══════════════════════════════════
+     RESPONSIVE — phones ≤ 480px
+  ══════════════════════════════════ */
+  @media (max-width: 480px) {
+    .stack {
+      width: min(280px, 85vw);
+      height: calc(min(280px, 85vw) * 0.6875); /* maintain 320:220 ratio */
+    }
+
+    /* Scale envelope using CSS transform so all triangle pieces stay correct */
+    .envelope-wrapper,
+    .envelope {
+      width: 320px;
+      height: 220px;
+    }
+    .envelope-wrapper {
+      transform-origin: top left;
+    }
+
+    .letter {
+      width: min(300px, 88vw);
+      padding: 22px 18px 20px;
+    }
+    .letter-salutation { font-size: 1rem; }
+    .letter-body { font-size: 0.83rem; line-height: 1.8; }
+    .letter-closing { font-size: 0.9rem; }
+    .hint { font-size: 0.7rem; bottom: 20px; }
+    .close-btn { font-size: 1rem; top: 8px; right: 8px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hearts-bg" id="heartsBg"></div>
+
+<div class="stack" id="stack">
+  <div class="letter" id="letter">
+    <button class="close-btn" id="closeBtn">✕</button>
+    <div class="letter-content">
+      <div class="letter-date">February 23, 2026</div>
+      <div class="letter-salutation">My Love,</div>
+      <div class="letter-body">
+        I know sometimes you see flaws in yourself, but I wish you could
+        see what I see. The little things you're unsure about are some of
+        the things I adore most. Your insecurities don't make you less —
+        they make you human, real, and even more beautiful to me.
+        <br><br>
+        I love every part of you. Not just the confident moments, but the
+        soft, uncertain ones too. You are more than enough for me, exactly
+        as you are.
+      </div>
+      <div class="letter-closing">Always yours, [ecnirp] ♡</div>
+    </div>
+  </div>
+
+  <div class="envelope-wrapper" id="envelopeWrapper" onclick="openEnvelope()">
+    <div class="envelope" id="envelope">
+      <div class="env-back"></div>
+      <div class="env-left"></div>
+      <div class="env-right"></div>
+      <div class="env-bottom"></div>
+      <div class="env-flap"></div>
+      <div class="seal">💌</div>
+    </div>
+  </div>
+</div>
+
+<p class="hint" id="hint">Tap the envelope ✉️</p>
+
+<script>
+  // Scale envelope on mobile using JS transform for pixel-perfect fit
+  function scaleEnvelope() {
+    const wrapper = document.getElementById('envelopeWrapper');
+    const stack   = document.getElementById('stack');
+    const stackW  = stack.offsetWidth;
+    const scale   = stackW / 320;
+    wrapper.style.transform = wrapper.classList.contains('open')
+      ? `scale(${scale})`
+      : `scale(${scale})`;
+    wrapper.style.transformOrigin = 'top left';
+  }
+  scaleEnvelope();
+  window.addEventListener('resize', scaleEnvelope);
+
+  // Floating hearts
+  const bg = document.getElementById('heartsBg');
+  const emojis = ['❤️','🌹','💕','💗','💖','✨','🌸','💝'];
+  for (let i = 0; i < 20; i++) {
+    const h = document.createElement('span');
+    h.className = 'heart-particle';
+    h.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    h.style.left = Math.random() * 100 + 'vw';
+    h.style.fontSize = (0.8 + Math.random() * 1.1) + 'rem';
+    h.style.animationDuration = (6 + Math.random() * 9) + 's';
+    h.style.animationDelay = (Math.random() * 12) + 's';
+    bg.appendChild(h);
+  }
+
+  let isOpen = false;
+  const envWrapper = document.getElementById('envelopeWrapper');
+  const letter     = document.getElementById('letter');
+  const hint       = document.getElementById('hint');
+
+  document.getElementById('closeBtn').addEventListener('click', e => {
+    e.stopPropagation();
+    closeEnvelope();
+  });
+
+  function openEnvelope() {
+    if (isOpen) return;
+    isOpen = true;
+    envWrapper.classList.add('open');
+    // keep scale after open
+    scaleEnvelope();
+    letter.classList.add('visible');
+    hint.style.opacity = '0';
+  }
+
+  function closeEnvelope() {
+    isOpen = false;
+    envWrapper.classList.remove('open');
+    scaleEnvelope();
+    letter.classList.remove('visible');
+    setTimeout(() => hint.style.opacity = '1', 500);
+  }
+</script>
+</body>
+</html>
